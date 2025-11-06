@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知识摩天楼 - 星空建造者</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0d1b2a; /* 深夜蓝 */
+            --secondary-color: #778da9; /* 灰蓝色 */
+            --accent-color: #e0e1dd; /* 象牙白 */
+            --highlight-color: #ffc300; /* 亮金色 */
+            --background-start: #000428; /* 星空背景起始色 */
+            --background-end: #004e92;   /* 星空背景结束色 */
+            --font-color: #e0e1dd;
+            --border-color: rgba(224, 225, 221, 0.2);
+            --shadow-color: rgba(0, 0, 0, 0.5);
+
+            --score-low: #415a77; /* 冷灰色 */
+            --score-mid: #778da9; /* 灰蓝色 */
+            --score-high: #e0e1dd; /* 象牙白 */
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(180deg, var(--background-start), var(--background-end));
+            color: var(--font-color);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .header {
+            width: 100%;
+            text-align: center;
+            padding: 15px;
+            background-color: rgba(13, 27, 42, 0.8); /* 半透明背景 */
+            backdrop-filter: blur(5px);
+            box-shadow: 0 2px 8px var(--shadow-color);
+            z-index: 100;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--highlight-color);
+            font-size: 2em;
+            text-shadow: 0 0 10px var(--highlight-color);
+        }
+
+        #floor-counter-container {
+            font-size: 1.2em;
+            margin-top: 5px;
+        }
+
+        #total-score-container {
+            font-size: 1.1em;
+            margin-top: 4px;
+            color: #666;
+        }
+
+        .main-container {
+            display: flex;
+            width: 100%;
+            flex-grow: 1;
+            overflow: hidden;
+        }
+
+        .left-panel {
+            width: 400px;
+            padding: 20px;
+            background-color: rgba(23, 42, 58, 0.7); /* 半透明背景 */
+            backdrop-filter: blur(5px);
+            box-shadow: 2px 0 8px var(--shadow-color);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            z-index: 50;
+        }
+
+        .right-panel {
+            flex-grow: 1;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            overflow: hidden;
+            background: transparent; /* 移除渐变，让body背景透出 */
+        }
+        
+        .panel-section {
+            margin-bottom: 25px;
+        }
+
+        h3 {
+            border-bottom: 2px solid var(--highlight-color);
+            padding-bottom: 8px;
+            margin-top: 0;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--highlight-color);
+        }
+
+        #floor-counter-container {
+            font-size: 1.2em;
+            margin-top: 5px;
+            color: var(--accent-color);
+        }
+
+        .main-container {
+            display: flex;
+            width: 100%;
+            flex-grow: 1;
+            overflow: hidden;
+        }
+
+        .left-panel {
+            width: 350px;
+            padding: 20px;
+            background-color: var(--white-color);
+            box-shadow: 2px 0 8px var(--shadow-color);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            z-index: 50;
+        }
+
+        .right-panel {
+            flex-grow: 1;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            overflow: hidden;
+            background: linear-gradient(to top, #a1c4fd, #c2e9fb);
+        }
+        
+        .panel-section {
+            margin-bottom: 25px;
+        }
+
+        h3 {
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 5px;
+            margin-top: 0;
+        }
+
+        textarea {
+            width: 100%;
+            height: 80px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 10px;
+            font-size: 14px;
+            resize: vertical;
+        }
+        
+        .student-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .student-table th, .student-table td {
+            text-align: left;
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .student-table th {
+            font-weight: 600;
+        }
+
+        .student-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .student-name { font-weight: 500; }
+        .contribution-count { text-align: center; font-weight: bold; }
+        .contribution-percent { text-align: center; }
+
+        .action-btn {
+            margin-left: 5px;
+            padding: 5px 12px;
+            border: 1px solid transparent;
+            border-radius: 5px;
+            color: var(--primary-color);
+            background-color: var(--highlight-color);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.2s ease-in-out;
+            position: relative;
+            overflow: hidden;
+        }
+        .action-btn:hover { 
+            transform: scale(1.05); 
+            box-shadow: 0 0 15px var(--highlight-color);
+        }
+
+        .action-btn.clicked::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 60%);
+            transform: translate(-50%, -50%) scale(0);
+            animation: click-effect 0.5s ease-out;
+        }
+
+        @keyframes click-effect {
+            from { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+            to { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+        }
+
+        .add-floor-btn { background-color: var(--highlight-color); }
+        .undo-btn { background-color: var(--secondary-color); color: var(--accent-color); }
+
+        .controls {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 10px;
+        }
+        
+        .control-btn {
+            flex-grow: 1;
+            padding: 12px;
+            border: 1px solid var(--highlight-color);
+            border-radius: 5px;
+            color: var(--highlight-color);
+            background-color: transparent;
+            font-size: 16px;
+            font-family: 'Orbitron', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .control-btn:hover {
+            background-color: var(--highlight-color);
+            color: var(--primary-color);
+            box-shadow: 0 0 15px var(--highlight-color);
+        }
+
+        #reset-btn { border-color: #e74c3c; color: #e74c3c; }
+        #reset-btn:hover { background-color: #e74c3c; color: white; box-shadow: 0 0 15px #e74c3c; }
+        
+        #history-log, #ranking-list {
+            list-style: none;
+            padding: 0;
+            max-height: 120px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 10px;
+            background-color: rgba(13, 27, 42, 0.7);
+        }
+        #history-log li, #ranking-list li {
+            padding: 5px 0;
+            font-size: 14px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+        #history-log li:last-child, #ranking-list li:last-child { border-bottom: none; }
+
+        .skyscraper-container {
+            position: relative;
+            width: 250px; /* 增加宽度以容纳更复杂的楼层 */
+            height: 100%;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+        }
+
+        .skyscraper-base {
+            width: 300px; /* 匹配容器宽度 */
+            height: 20px;
+            background: linear-gradient(to top, #333, #555);
+            border-radius: 10px 10px 0 0;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            position: relative;
+        }
+        .skyscraper-base::before {
+            content: 'LAUNCH PAD';
+            color: var(--secondary-color);
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            top: -20px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+        }
+
+        .floor {
+            width: 100%;
+            height: 18px; /* 增加楼层高度 */
+            box-sizing: border-box;
+            margin-bottom: 2px; /* 楼层间距 */
+            background: linear-gradient(45deg, var(--highlight-color), #ffd700);
+            border-radius: 3px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 10px var(--highlight-color), inset 0 0 5px rgba(255,255,255,0.5);
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        /* 能量脉冲动画 */
+        @keyframes pulse {
+            0% { box-shadow: 0 0 8px var(--highlight-color), inset 0 0 4px rgba(255,255,255,0.4); }
+            50% { box-shadow: 0 0 16px var(--highlight-color), inset 0 0 8px rgba(255,255,255,0.7); }
+            100% { box-shadow: 0 0 8px var(--highlight-color), inset 0 0 4px rgba(255,255,255,0.4); }
+        }
+
+        /* 里程碑楼层 - 星光图书馆 */
+        .floor.milestone-10 {
+            background: linear-gradient(45deg, #4a90e2, #50e3c2);
+            box-shadow: 0 0 15px #4a90e2, inset 0 0 8px rgba(255,255,255,0.6);
+        }
+        .floor.milestone-10::before {
+            content: '★ 星光图书馆';
+            font-size: 10px;
+            color: white;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            text-shadow: 0 0 5px black;
+        }
+
+        /* 里程碑楼层 - 星云实验室 */
+        .floor.milestone-25 {
+            background: linear-gradient(45deg, #9013fe, #f5a623);
+            box-shadow: 0 0 15px #9013fe, inset 0 0 8px rgba(255,255,255,0.6);
+        }
+        .floor.milestone-25::before {
+            content: '🚀 星云实验室';
+            font-size: 10px;
+            color: white;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            text-shadow: 0 0 5px black;
+        }
+
+        /* 里程碑楼层 - 银河殿堂 */
+        .floor.milestone-50 {
+            background: linear-gradient(45deg, #ff2d55, #ffcc00);
+            box-shadow: 0 0 20px #ff2d55, inset 0 0 10px rgba(255,255,255,0.7);
+        }
+        .floor.milestone-50::before {
+            content: '🏆 银河殿堂';
+            font-size: 10px;
+            color: white;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            text-shadow: 0 0 5px black;
+        }
+
+
+        .floor-enter {
+            animation: floor-construct 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes floor-construct {
+            from { transform: scale(0.5) translateY(30px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        
+        #celebration-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 200;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: var(--highlight-color);
+            opacity: 0;
+            animation: fall 5s linear forwards;
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--highlight-color);
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg) scale(1); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg) scale(0.5); opacity: 0; }
+        }
+
+        #milestone-toast {
+            position: absolute;
+            top: 80px;
+            right: 20px;
+            padding: 15px 25px;
+            background-color: var(--highlight-color);
+            color: var(--primary-color);
+            border-radius: 10px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2em;
+            font-weight: bold;
+            box-shadow: 0 5px 20px rgba(255, 195, 0, 0.5);
+            transform: translateY(-200%);
+            transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 1000;
+        }
+
+        #milestone-toast.show {
+            transform: translateY(0);
+        }
+
+        /* 可视化区域标题 */
+        .visualization-title {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--accent-color);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5em;
+            text-shadow: 0 0 8px var(--accent-color);
+            z-index: 10;
+        }
+
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-container { flex-direction: column; }
+            .left-panel { width: 100%; height: 50%; box-shadow: none; border-bottom: 1px solid var(--border-color); border-right: none; }
+            .right-panel { height: 50%; }
+            h1 { font-size: 1.5em; }
+            .skyscraper-container { width: 150px; }
+            .skyscraper-base { width: 200px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>知识摩天楼 - 星空建造者</h1>
+        <div id="floor-counter-container">
+            总楼层: <span id="floor-counter">0</span> | 总分: <span id="total-score">0</span> | 最近贡献: <span id="last-contributor">无</span>
+        </div>
+        <button id="mute-btn" style="position: absolute; top: 15px; right: 15px; padding: 8px 12px; border-radius: 5px; border: 1px solid var(--border-color); background: transparent; color: var(--accent-color); cursor: pointer; font-size: 18px;">🔇</button>
+    </div>
+
+    <div class="main-container">
+        <div class="left-panel">
+            <div class="panel-section">
+                <h3>操作指南</h3>
+                <p>1. 在下方文本框粘贴学生名单 (每行一个)。<br>2. 点击 "生成名单"。<br>3. 点击学生旁的 "+1" 建造星辰模块。</p>
+            </div>
+
+            <div class="panel-section">
+                <h3>学生数据中心</h3>
+                <textarea id="student-input" placeholder="请在此处粘贴学生名单..."></textarea>
+                <table class="student-table">
+                    <thead>
+                        <tr>
+                            <th>学生姓名</th>
+                            <th>贡献楼层</th>
+                            <th>贡献占比</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="student-list-body">
+                        <!-- Student rows will be generated here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel-section">
+                <h3>贡献排名</h3>
+                <ul id="ranking-list"></ul>
+            </div>
+            
+            <div class="panel-section">
+                <h3>历史记录</h3>
+                <ul id="history-log"></ul>
+            </div>
+
+            <div class="controls">
+                <button id="generate-btn" class="control-btn">生成名单</button>
+                <button id="reset-btn" class="control-btn">全部重置</button>
+            </div>
+        </div>
+        <div class="right-panel">
+            <div class="visualization-title">星辰塔</div>
+            <div id="milestone-toast"></div>
+            <div id="celebration-container"></div>
+            <div class="skyscraper-container" id="skyscraper">
+                <div class="skyscraper-base"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // DOM Elements
+            const studentInput = document.getElementById('student-input');
+            const generateBtn = document.getElementById('generate-btn');
+            const studentListBody = document.getElementById('student-list-body');
+            const skyscraper = document.getElementById('skyscraper');
+            const floorCounter = document.getElementById('floor-counter');
+            const totalScore = document.getElementById('total-score');
+            const lastContributor = document.getElementById('last-contributor');
+            const resetBtn = document.getElementById('reset-btn');
+            const historyLog = document.getElementById('history-log');
+            const rankingList = document.getElementById('ranking-list');
+            const celebrationContainer = document.getElementById('celebration-container');
+            const milestoneToast = document.getElementById('milestone-toast');
+            const muteBtn = document.getElementById('mute-btn');
+
+            // Audio
+            let audioCtx;
+            let isMuted = false;
+
+            // Data
+            let students = {}; // { name: { count: 0 } }
+            let floors = [];   // [ { student: 'name', id: 'floor-id-...' } ]
+            let history = [];
+
+            // Event Listeners
+            generateBtn.addEventListener('click', generateStudentList);
+            resetBtn.addEventListener('click', resetAll);
+            studentListBody.addEventListener('click', handleStudentAction);
+            muteBtn.addEventListener('click', toggleMute);
+
+            function initAudio() {
+                if (!audioCtx) {
+                    try {
+                        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    } catch (e) {
+                        console.warn('Web Audio API is not supported in this browser.');
+                    }
+                }
+            }
+
+            function playSound(type) {
+                if (isMuted || !audioCtx) return;
+
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+
+                switch (type) {
+                    case 'add':
+                        oscillator.type = 'sine';
+                        oscillator.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                        gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.4);
+                        break;
+                    case 'undo':
+                        oscillator.type = 'square';
+                        oscillator.frequency.setValueAtTime(261.63, audioCtx.currentTime); // C4
+                        gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.4);
+                        break;
+                    case 'reset':
+                        oscillator.type = 'sawtooth';
+                        oscillator.frequency.setValueAtTime(130.81, audioCtx.currentTime); // C3
+                        gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.8);
+                        break;
+                    case 'celebrate':
+                        playMelody([
+                            { note: 'G5', duration: 0.15, time: 0 },
+                            { note: 'C6', duration: 0.15, time: 0.15 },
+                            { note: 'E6', duration: 0.15, time: 0.3 },
+                            { note: 'G6', duration: 0.3, time: 0.45 },
+                        ]);
+                        return;
+                }
+
+                oscillator.start(audioCtx.currentTime);
+                oscillator.stop(audioCtx.currentTime + 0.5);
+            }
+
+            function playMelody(melody) {
+                if (isMuted || !audioCtx) return;
+                const now = audioCtx.currentTime;
+                const noteFrequencies = {
+                    'G5': 783.99, 'C6': 1046.50, 'E6': 1318.51, 'G6': 1567.98
+                };
+
+                melody.forEach(noteInfo => {
+                    const oscillator = audioCtx.createOscillator();
+                    const gainNode = audioCtx.createGain();
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioCtx.destination);
+
+                    oscillator.type = 'triangle';
+                    oscillator.frequency.setValueAtTime(noteFrequencies[noteInfo.note], now + noteInfo.time);
+                    gainNode.gain.setValueAtTime(0.15, now + noteInfo.time);
+                    gainNode.gain.exponentialRampToValueAtTime(0.00001, now + noteInfo.time + noteInfo.duration);
+
+                    oscillator.start(now + noteInfo.time);
+                    oscillator.stop(now + noteInfo.time + noteInfo.duration);
+                });
+            }
+
+            function generateStudentList() {
+                initAudio();
+                const names = studentInput.value.split('\n').map(name => name.trim()).filter(name => name);
+                if (names.length === 0) return;
+
+                students = {};
+                names.forEach(name => {
+                    students[name] = { count: 0 };
+                });
+                renderStudentTable();
+                resetAll(false); // Soft reset without sound
+                logHistory("生成了新的学生名单");
+            }
+
+            function renderStudentTable() {
+                studentListBody.innerHTML = '';
+                const totalFloors = floors.length;
+
+                for (const name in students) {
+                    const student = students[name];
+                    const percentage = totalFloors > 0 ? ((student.count / totalFloors) * 100).toFixed(1) : 0;
+                    const tr = document.createElement('tr');
+                    tr.setAttribute('data-student', name);
+                    tr.setAttribute('data-score-tier', getScoreTier(student.count));
+
+                    tr.innerHTML = `
+                        <td class="student-name">${name}</td>
+                        <td class="contribution-count">${student.count}</td>
+                        <td class="contribution-percent">${percentage}%</td>
+                        <td class="actions">
+                            <button class="action-btn add-floor-btn" data-action="add">+1</button>
+                            <button class="action-btn undo-btn" data-action="undo">撤销</button>
+                        </td>
+                    `;
+                    studentListBody.appendChild(tr);
+                }
+                updateRanking();
+            }
+
+            function handleStudentAction(e) {
+                const button = e.target.closest('.action-btn');
+                if (!button) return;
+                
+                const action = button.dataset.action;
+                const studentName = button.closest('tr').dataset.student;
+
+                // Click feedback
+                button.classList.add('clicked');
+                button.addEventListener('animationend', () => button.classList.remove('clicked'), { once: true });
+
+                if (action === 'add') {
+                    addFloor(studentName);
+                } else if (action === 'undo') {
+                    undoLastFromStudent(studentName);
+                }
+            }
+
+            function addFloor(studentName) {
+                const floorId = `floor-${Date.now()}-${Math.random()}`;
+                floors.push({ student: studentName, id: floorId });
+                students[studentName].count++;
+
+                playSound('add');
+                renderSkyscraper();
+                updateAllStudentRows();
+                updateHeader(studentName);
+                logHistory(`${studentName} 贡献了一个星辰模块`);
+
+                const currentFloorCount = floors.length;
+                if ([10, 25, 50, 75, 100].includes(currentFloorCount)) {
+                    triggerCelebration(currentFloorCount);
+                }
+            }
+
+            function undoLastFromStudent(studentName) {
+                const lastFloorIndex = floors.map(f => f.student).lastIndexOf(studentName);
+                if (lastFloorIndex === -1) {
+                    logHistory(`无法为 ${studentName} 撤销 (无贡献)`);
+                    return;
+                }
+
+                playSound('undo');
+                floors.splice(lastFloorIndex, 1);
+                students[studentName].count--;
+
+                renderSkyscraper();
+                updateAllStudentRows();
+                updateHeader();
+                logHistory(`撤销了 ${studentName} 的一个模块`);
+            }
+
+            function renderSkyscraper() {
+                const base = skyscraper.querySelector('.skyscraper-base');
+                // Detach all but the base to avoid re-querying
+                while (skyscraper.firstChild && skyscraper.firstChild !== base) {
+                    skyscraper.removeChild(skyscraper.firstChild);
+                }
+
+                floors.forEach((floorData, index) => {
+                    const floorElement = document.createElement('div');
+                    floorElement.id = floorData.id;
+                    floorElement.classList.add('floor');
+                    
+                    const milestone = getMilestone(index + 1);
+                    if (milestone) {
+                        floorElement.classList.add(`milestone-${milestone}`);
+                    }
+                    
+                    skyscraper.insertBefore(floorElement, base);
+                });
+                
+                const topFloor = skyscraper.querySelector('.floor');
+                if(topFloor) {
+                    topFloor.classList.add('floor-enter');
+                    topFloor.addEventListener('animationend', () => {
+                        topFloor.classList.remove('floor-enter');
+                    }, { once: true });
+                }
+            }
+            
+            function getMilestone(count) {
+                if (count >= 100) return 100;
+                if (count >= 75) return 75;
+                if (count >= 50) return 50;
+                if (count >= 25) return 25;
+                if (count >= 10) return 10;
+                return null;
+            }
+
+            function updateAllStudentRows() {
+                const totalFloors = floors.length;
+                const rows = studentListBody.querySelectorAll('tr');
+                rows.forEach(row => {
+                    const studentName = row.dataset.student;
+                    const student = students[studentName];
+                    const percentage = totalFloors > 0 ? ((student.count / totalFloors) * 100).toFixed(1) : 0;
+                    
+                    row.querySelector('.contribution-count').textContent = student.count;
+                    row.querySelector('.contribution-percent').textContent = `${percentage}%`;
+                    row.setAttribute('data-score-tier', getScoreTier(student.count));
+                });
+                updateRanking();
+            }
+
+            function getScoreTier(score) {
+                if (score >= 15) return 'high';
+                if (score >= 6) return 'mid';
+                return 'low';
+            }
+
+            function updateHeader(name = '无') {
+                const totalFloors = floors.length;
+                floorCounter.textContent = totalFloors;
+                totalScore.textContent = totalFloors;
+                lastContributor.textContent = name;
+            }
+
+            function updateRanking() {
+                rankingList.innerHTML = '';
+                const sortedStudents = Object.entries(students)
+                    .filter(([name, data]) => data.count > 0)
+                    .sort(([, a], [, b]) => b.count - a.count);
+
+                sortedStudents.forEach(([name, data]) => {
+                    const li = document.createElement('li');
+                    li.textContent = `${name} - ${data.count} 层`;
+                    rankingList.appendChild(li);
+                });
+            }
+
+            function logHistory(message) {
+                history.unshift(message);
+                if (history.length > 10) history.pop(); // Keep log concise
+                
+                historyLog.innerHTML = history.map(msg => `<li>${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })} - ${msg}</li>`).join('');
+            }
+
+            function resetAll(withSound = true) {
+                Object.keys(students).forEach(name => {
+                    students[name].count = 0;
+                });
+                floors = [];
+                history = [];
+                
+                if(withSound) playSound('reset');
+                renderSkyscraper();
+                updateAllStudentRows();
+                updateHeader();
+                historyLog.innerHTML = '';
+                rankingList.innerHTML = '';
+                logHistory("星辰塔已重置");
+            }
+
+            function triggerCelebration(milestone) {
+                logHistory(`🎉 恭喜达到 ${milestone} 层里程碑! 🎉`);
+                playSound('celebrate');
+                showMilestoneToast(`达成里程碑: ${milestone} 层!`);
+
+                for (let i = 0; i < 60; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.classList.add('confetti');
+                    confetti.style.left = `${Math.random() * 100}vw`;
+                    confetti.style.animationDelay = `${Math.random() * 1.5}s`;
+                    confetti.style.animationDuration = `${3 + Math.random() * 2}s`;
+                    confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 70%)`;
+                    celebrationContainer.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 5000);
+                }
+            }
+
+            function showMilestoneToast(message) {
+                milestoneToast.textContent = message;
+                milestoneToast.classList.add('show');
+                setTimeout(() => {
+                    milestoneToast.classList.remove('show');
+                }, 4000);
+            }
+
+            function toggleMute() {
+                isMuted = !isMuted;
+                muteBtn.textContent = isMuted ? '🔊' : '🔇';
+                muteBtn.style.opacity = isMuted ? '0.5' : '1';
+            }
+            
+            // Initial setup
+            updateHeader();
+        });
+    </script>
+</body>
+</html>
